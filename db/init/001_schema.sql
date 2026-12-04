@@ -50,24 +50,33 @@ CREATE TABLE payment_events (
     payload JSON NOT NULL,
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     PRIMARY KEY (id),
-    CONSTRAINT fk_payment_events_payment_id FOREIGN KEY (payment_id)
-        REFERENCES payments(id),
+    CONSTRAINT fk_payment_events_payment_id
+        FOREIGN KEY (payment_id) REFERENCES payments(id),
     INDEX ix_payment_events_payment_id (payment_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE outbox_messages (
     id BIGINT NOT NULL AUTO_INCREMENT,
+    event_id VARCHAR(40) NOT NULL,
     deduplication_key VARCHAR(120) NOT NULL,
     event_type VARCHAR(40) NOT NULL,
     aggregate_type VARCHAR(40) NOT NULL,
     aggregate_id VARCHAR(40) NOT NULL,
     payload JSON NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    retry_count INT NOT NULL DEFAULT 0,
+    next_retry_at DATETIME(6) NULL,
+    locked_by VARCHAR(100) NULL,
+    locked_until DATETIME(6) NULL,
+    last_error VARCHAR(1000) NULL,
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
-    published_at DATETIME(6),
+    published_at DATETIME(6) NULL,
     PRIMARY KEY (id),
+    CONSTRAINT uq_outbox_event_id UNIQUE (event_id),
     CONSTRAINT chk_outbox_messages_status CHECK (
-        status IN ('PENDING', 'PUBLISHED')
+        status IN ('PENDING', 'PROCESSING', 'PUBLISHED', 'FAILED')
     ),
-    INDEX ix_outbox_messages_status_created_at (status, created_at)
+    INDEX ix_outbox_messages_status_created_at (status, created_at),
+    INDEX idx_outbox_status_retry (status, next_retry_at, id),
+    INDEX idx_outbox_status_lease (status, locked_until, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

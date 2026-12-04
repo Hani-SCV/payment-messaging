@@ -1,3 +1,4 @@
+
 package io.github.hani.paymentapi.outbox.domain;
 
 import jakarta.persistence.*;
@@ -9,6 +10,8 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.UUID;
+
 import tools.jackson.databind.JsonNode;
 
 @Entity
@@ -20,6 +23,9 @@ public class OutboxMessage {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "event_id", length = 40, unique = true)
+    private String eventId;
 
     @Column(name = "deduplication_key", nullable = false, length = 120)
     private String deduplicationKey;
@@ -41,6 +47,21 @@ public class OutboxMessage {
     @Column(nullable = false, length = 20)
     private OutboxStatus status = OutboxStatus.PENDING;
 
+    @Column(name = "retry_count", nullable = false)
+    private int retryCount;
+
+    @Column(name = "next_retry_at")
+    private LocalDateTime nextRetryAt;
+
+    @Column(name = "locked_by", length = 100)
+    private String lockedBy;
+
+    @Column(name = "locked_until")
+    private LocalDateTime lockedUntil;
+
+    @Column(name = "last_error", length = 1000)
+    private String lastError;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -60,6 +81,8 @@ public class OutboxMessage {
         JsonNode payload
     ) {
         OutboxMessage message = new OutboxMessage();
+
+        message.eventId = UUID.randomUUID().toString();
         message.deduplicationKey = deduplicationKey;
         message.eventType = eventType;
         message.aggregateType = aggregateType;
