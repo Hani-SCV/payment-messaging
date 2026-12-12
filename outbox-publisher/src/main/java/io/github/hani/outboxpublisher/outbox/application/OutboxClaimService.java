@@ -24,11 +24,12 @@ public class OutboxClaimService {
 
     @Transactional
     public List<Long> claim(String publisherId, int batchSize) {
+
+        // 트랜잭션 FOR UPDATE SKIP LOCKED
         List<OutboxMessage> messages =
             outboxMessageRepository.findClaimableMessages(batchSize);
 
         List<Long> claimedIds = new ArrayList<>();
-
         for (OutboxMessage message : messages) {
             if (message.claim(publisherId, leaseSeconds, maxRetries)) {
                 claimedIds.add(message.getId());

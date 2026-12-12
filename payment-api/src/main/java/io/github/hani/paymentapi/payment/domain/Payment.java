@@ -50,6 +50,9 @@ public class Payment {
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
+    @Column(name = "event_sequence", nullable = false)
+    private long eventSequence = 0L;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -81,8 +84,16 @@ public class Payment {
         payment.amount = amount;
         payment.currency = currency;
         payment.status = PaymentStatus.PENDING;
+        payment.eventSequence = 0L;
 
         return payment;
+    }
+
+    /**
+     * 다음 이벤트 순번을 발급한다.
+     */
+    public long nextEventSequence() {
+        return ++this.eventSequence;
     }
 
     public void complete(String externalTransactionId) {

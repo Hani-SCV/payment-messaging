@@ -119,12 +119,15 @@ public class PaymentCallbackServiceImpl implements PaymentCallbackService {
         );
 
         // Outbox 저장
+        long aggregateSequence = payment.nextEventSequence();
+
         outboxMessageRepository.save(
             OutboxMessage.create(
                 "payment-completed:" + payment.getPublicId(),
                 EVENT_TYPE,
                 "PAYMENT",
                 payment.getPublicId(),
+                aggregateSequence,
                 payload
             )
         );

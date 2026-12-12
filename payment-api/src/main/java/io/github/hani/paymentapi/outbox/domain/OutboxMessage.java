@@ -24,7 +24,7 @@ public class OutboxMessage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "event_id", length = 40, unique = true)
+    @Column(name = "event_id", nullable = false, length = 40, unique = true)
     private String eventId;
 
     @Column(name = "deduplication_key", nullable = false, length = 120)
@@ -38,6 +38,9 @@ public class OutboxMessage {
 
     @Column(name = "aggregate_id", nullable = false, length = 40)
     private String aggregateId;
+
+    @Column(name = "aggregate_sequence", nullable = false)
+    private long aggregateSequence;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, columnDefinition = "json")
@@ -78,6 +81,7 @@ public class OutboxMessage {
         String eventType,
         String aggregateType,
         String aggregateId,
+        long aggregateSequence,
         JsonNode payload
     ) {
         OutboxMessage message = new OutboxMessage();
@@ -87,6 +91,7 @@ public class OutboxMessage {
         message.eventType = eventType;
         message.aggregateType = aggregateType;
         message.aggregateId = aggregateId;
+        message.aggregateSequence = aggregateSequence;
         message.payload = payload;
         message.status = OutboxStatus.PENDING;
 

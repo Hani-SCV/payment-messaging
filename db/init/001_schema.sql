@@ -62,6 +62,7 @@ CREATE TABLE outbox_messages (
     event_type VARCHAR(40) NOT NULL,
     aggregate_type VARCHAR(40) NOT NULL,
     aggregate_id VARCHAR(40) NOT NULL,
+    aggregate_sequence BIGINT NOT NULL,
     payload JSON NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
     retry_count INT NOT NULL DEFAULT 0,
@@ -71,12 +72,20 @@ CREATE TABLE outbox_messages (
     last_error VARCHAR(1000) NULL,
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     published_at DATETIME(6) NULL,
+
     PRIMARY KEY (id),
+
     CONSTRAINT uq_outbox_event_id UNIQUE (event_id),
+
+    CONSTRAINT uq_outbox_aggregate_sequence
+        UNIQUE (aggregate_type, aggregate_id, aggregate_sequence),
+
     CONSTRAINT chk_outbox_messages_status CHECK (
         status IN ('PENDING', 'PROCESSING', 'PUBLISHED', 'FAILED')
     ),
+
     INDEX ix_outbox_messages_status_created_at (status, created_at),
     INDEX idx_outbox_status_retry (status, next_retry_at, id),
     INDEX idx_outbox_status_lease (status, locked_until, id)
+
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
