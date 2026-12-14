@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import tools.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.JsonNode;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -22,7 +22,7 @@ public class OutboxMessage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "event_id", length = 40, unique = true)
+    @Column(name = "event_id", nullable = false, length = 40, unique = true)
     private String eventId;
 
     @Column(name = "deduplication_key", nullable = false, length = 120)
@@ -36,6 +36,9 @@ public class OutboxMessage {
 
     @Column(name = "aggregate_id", nullable = false, length = 40)
     private String aggregateId;
+
+    @Column(name = "aggregate_sequence", nullable = false)
+    private long aggregateSequence;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, columnDefinition = "json")
@@ -123,11 +126,6 @@ public class OutboxMessage {
         }
 
         status = OutboxStatus.PENDING;
-
-        long backoffSeconds = Math.min(
-            (long) baseBackoffSeconds * (1L << Math.min(retryCount - 1, 20)),
-            300L
-        );
 
         nextRetryAt = LocalDateTime.now(ZoneOffset.UTC)
                 .plusSeconds(calculateRetryDelay(baseBackoffSeconds));
