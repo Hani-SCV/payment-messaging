@@ -119,38 +119,51 @@ VALUES
         '2026-01-15 06:02:00'
     );
 
+UPDATE payments
+SET event_sequence = 1
+WHERE public_id = 'pay_demo_stripe_completed_001';
+
 INSERT INTO payment_events (payment_id, event_type, payload, created_at)
 VALUES (
     (SELECT id FROM payments WHERE public_id = 'pay_demo_stripe_completed_001'),
     'PAYMENT_COMPLETED',
     JSON_OBJECT(
+        'eventType', 'PAYMENT_COMPLETED',
+        'paymentId', 'pay_demo_stripe_completed_001',
+        'orderId', 'ord_demo_1002',
         'provider', 'STRIPE',
-        'transaction_id', 'cs_demo_completed_001',
-        'amount', '45.00',
+        'externalTransactionId', 'cs_demo_completed_001',
+        'amount', 45.00,
         'currency', 'USD'
     ),
     '2026-01-11 02:05:00'
 );
 
 INSERT INTO outbox_messages (
+    event_id,
     deduplication_key,
     event_type,
     aggregate_type,
     aggregate_id,
+    aggregate_sequence,
     payload,
     status,
     created_at
 )
 VALUES (
+    UUID(),
     'payment-completed:pay_demo_stripe_completed_001',
     'PAYMENT_COMPLETED',
-    'payment',
+    'PAYMENT',
     'pay_demo_stripe_completed_001',
+    1,
     JSON_OBJECT(
+        'eventType', 'PAYMENT_COMPLETED',
+        'paymentId', 'pay_demo_stripe_completed_001',
+        'orderId', 'ord_demo_1002',
         'provider', 'STRIPE',
-        'payment_id', 'pay_demo_stripe_completed_001',
-        'order_id', 'ord_demo_1002',
-        'amount', '45.00',
+        'externalTransactionId', 'cs_demo_completed_001',
+        'amount', 45.00,
         'currency', 'USD'
     ),
     'PENDING',

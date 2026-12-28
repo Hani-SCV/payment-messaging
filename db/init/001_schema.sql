@@ -23,6 +23,7 @@ CREATE TABLE payments (
     external_transaction_id VARCHAR(80),
     cancellation_reason VARCHAR(40),
     completed_at DATETIME(6),
+    event_sequence BIGINT NOT NULL DEFAULT 0,
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     PRIMARY KEY (id),
