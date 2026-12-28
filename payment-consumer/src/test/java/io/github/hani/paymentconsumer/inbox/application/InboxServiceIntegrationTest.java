@@ -15,7 +15,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Testcontainers
 @SpringBootTest(properties = {
-    "spring.jpa.hibernate.ddl-auto=create-drop"
+    "spring.jpa.hibernate.ddl-auto=create",
+    "spring.kafka.listener.auto-startup=false"
 })
 class InboxServiceIntegrationTest {
 

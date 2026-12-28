@@ -36,10 +36,8 @@ public class InboxService {
             aggregateId
         );
 
-        // UNIQUE 제약조건 충돌을 비즈니스 처리 전에 확인
         inboxMessageRepository.saveAndFlush(inboxMessage);
 
-        // 같은 트랜잭션 안에서 비즈니스 로직 실행
         handler.run();
 
         return true;

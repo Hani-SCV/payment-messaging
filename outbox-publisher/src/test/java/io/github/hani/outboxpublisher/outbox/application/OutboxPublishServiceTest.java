@@ -215,6 +215,9 @@ class OutboxPublishServiceTest {
             .thenReturn(LocalDateTime.now(ZoneOffset.UTC));
         when(message.getPayload()).thenReturn(mock(JsonNode.class));
 
+        when(objectMapper.readTree(anyString()))
+            .thenReturn(mock(tools.jackson.databind.JsonNode.class));
+
         when(objectMapper.writeValueAsString(anyMap()))
             .thenReturn("serialized-event");
     }

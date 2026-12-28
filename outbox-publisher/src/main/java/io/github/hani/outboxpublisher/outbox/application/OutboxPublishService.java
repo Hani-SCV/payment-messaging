@@ -110,7 +110,7 @@ public class OutboxPublishService {
             "aggregateType", message.getAggregateType(),
             "aggregateId", message.getAggregateId(),
             "occurredAt", message.getCreatedAt().toString(),
-            "payload", message.getPayload()
+            "payload", objectMapper.readTree(message.getPayload().toString())
         );
 
         return objectMapper.writeValueAsString(event);

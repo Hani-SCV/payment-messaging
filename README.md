@@ -87,6 +87,29 @@ Kafka는 ZooKeeper 없이 KRaft 모드로 구성했으며, 초기 학습 환경�
 |---|---:|---:|
 | `payment-events` | 3 | 1 |
 
+## Kafka Consumer 처리
+
+`payment-consumer`는 `payment-events`의 JSON 문자열을 읽습니다.
+Publisher가 발행하는 `eventId`, `eventType`, `aggregateType`,
+`aggregateId`, `occurredAt`, `payload`를 역직렬화하며 현재
+`PAYMENT_COMPLETED` 이벤트를 처리합니다. `occurredAt`은 Publisher의
+UTC 시각을 오프셋 없이 전달하는 형식입니다.
+
+Inbox의 `(consumer_name, event_id)` 중복 검사와
+`payment_notifications` 알림 대상 저장은 같은 MySQL 트랜잭션에서
+실행됩니다. 처리가 성공하면 Kafka 레코드 오프셋을 커밋합니다.
+알림 발송은 별도 시스템의 책임입니다.
+
+잘못된 이벤트는 `payment-events.DLT`로 전달합니다. 일시적인 처리
+실패는 두 번 재시도한 뒤 DLT로 전달하며, DLT 발행 실패 시 원본
+레코드를 복구 완료로 처리하지 않습니다. 운영 환경에서는 DLT 토픽의
+접근 권한과 보존 기간을 설정하고, 원인 수정 후 원래 이벤트 ID를
+유지해 재처리해야 합니다. 토픽 이름은 `payment.consumer.topic`으로
+설정할 수 있습니다.
+
+기존 MySQL 볼륨에는 `db/migrations/001_payment_notifications.sql`을
+적용해야 합니다. 새 볼륨은 초기화 SQL에 이 테이블이 포함됩니다.
+
 ## Getting Started
 
 ### Requirements
